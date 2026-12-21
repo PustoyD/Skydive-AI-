@@ -26,6 +26,8 @@ jobs:
         with:
           name: skydive-ai-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
-permissions: 
-contents: read
-packages: write
+
+permissions:
+  contents: read
+  packages: write
+
