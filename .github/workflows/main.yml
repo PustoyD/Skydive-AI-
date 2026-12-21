@@ -31,13 +31,12 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build Debug APK
-        working-directory: SkydiveAI/android
         run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: skydive-ai-debug-apk
-          path: SkydiveAI/android/app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 7
