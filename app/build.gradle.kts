@@ -1,3 +1,4 @@
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -6,14 +7,6 @@ plugins {
 android {
     namespace = "ai.skydive.mobile"
     compileSdk = 35
-    android {
-    // Остальные существующие настройки оставь
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-    }
 
     defaultConfig {
         applicationId = "ai.skydive.mobile"
@@ -23,7 +16,18 @@ android {
         versionName = "0.1.0"
     }
 
-    buildFeatures { viewBinding = true }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        viewBinding = true
+    }
+}
+
+kotlin {
+    jvmToolchain(17)
 }
 
 dependencies {
