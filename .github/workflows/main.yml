@@ -1,64 +1,61 @@
-name: Build Android Debug APK
+name: CI
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main, master]
+  pull_request:
+
+# Новый запуск для той же ветки отменяет предыдущий, ещё не завершённый.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build APK
+  backend-tests:
+    name: Backend tests
     runs-on: ubuntu-latest
-
+    defaults:
+      run:
+        working-directory: backend
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Run tests
+        run: python -m pytest -q
 
+  android-apk:
+    name: Build Android debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
       - name: Set up JDK
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
-
+          java-version: "17"
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
-
-      - name: Find Android project
-        id: project
-        shell: bash
-        run: |
-          echo "Repository contents:"
-          ls -la
-
-          FILE=$(find . -type f \( \
-            -name "settings.gradle.kts" -o \
-            -name "settings.gradle" \
-          \) -not -path "*/.gradle/*" | head -n 1)
-
-          if [ -z "$FILE" ]; then
-            echo "ERROR: Android Gradle project not found."
-            find . -maxdepth 5 -type f | head -150
-            exit 1
-          fi
-
-          DIR=$(dirname "$FILE")
-          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
-          echo "Found Android project: $DIR"
-
-      - name: Build Debug APK
-        run: gradle -p "${{ steps.project.outputs.dir }}" assembleDebug
-
+          gradle-version: "8.9"
+      - name: Build debug APK
+        working-directory: android
+        run: gradle assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: skydive-ai-debug-apk
-          path: ${{ steps.project.outputs.dir }}/app/build/outputs/apk/debug/*.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 7
-
